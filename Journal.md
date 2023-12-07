@@ -3,14 +3,17 @@
 # webm
 * Variable frame rate format
 * Variable video quality format
-* **Conclusion:** Can't reliably surface the quality nor manipulate the video based on frame rate.  You can only work with timestamps which will always be an approximation.
 
 # DOM
 * `VideoElement` is very bare bones. It exposes little more than what you typically see on a standard video player. 
   - Most operations and event raises are relatively slow. It takes some time before important data like the `currentTime` or `duration` values are available. `duration` has its own dedicated event for when its available and might not raise until the video is playing AND near the end. The native video player controls might show it long before the event raises which is annoying.
   - During live viewing the duration is `Infinity`.  The current time can be used as a fairly reliable proxy but is only available when in play mode.
   - Issues with `play()` and `pause()`.  If you call them in quick succession errors will get thrown. Waiting until `pause` and `play` events are raised before continuing helps reduce the timing errors here but still happen.  This is extremely problematic when playing segments back to back. The moment of transition can randomly fail.  Try/catch the exception and retrying the operation doesn't seem to work either.  The follow up call to `play()` or `pause()` in the `catch` block acts like a no-op even when invoked from a timeout.
-* `MediaRecorder` is also very bare bones and poorly documented.
-  - When you start recording the first chunk of data provided in `ondataavailable` contains special headers to play the video.  All successive events are incremental chunks. This makes it impractical to record the last N seconds of video without doing something silly like maintaining parallel recordings.
-  - Saving videos in N second segments was also a pain. Calling `start(timeslice)` to only capture N seconds of video then immediately stopping seemed like a good idea at first but `ondataavailable` gets raised unpredictably the first few times before getting into a steady rhythm.  Using a timer was more reliable.
-* **Conclusion:**  `currentTime` and `duration` is not reliably available. Need to approximate both at first and patch any data structures that require them once they're available. Some video data will get lost during recording and the UX needs to be managed around this.
+* `MediaRecorder` is very bare bones and poorly documented.
+  - When you start recording the first chunk of data provided in `ondataavailable` contains special headers to play the video.  All successive events are incremental chunks. This makes it impractical to record the last N seconds of video without doing something silly like maintaining parallel recordings that are staggered from each other.
+  - Saving videos in N second segments is also a pain. Calling `start(timeslice)` to capture N seconds of video then immediately stopping seemed like a good idea at first but `ondataavailable` gets raised unpredictably the first few times before getting into a steady rhythm. This approach was abandoned in favor of a timer b/c it's easier to implement against.
+
+# Conclusions:
+  - `currentTime` and `duration` are not reliably available. Need to approximate both at first and patch any data structures that require them once reliable values are available. Some video data will get lost during recording and the UX needs to be managed around this.
+  - Can't reliably surface the quality nor manipulate the video based on frame rate.  You have to work with timestamps which will always be an approximation.
+  - Video playback is unpredictable and will require timeouts, hacks, and other gymnastics to work around.
