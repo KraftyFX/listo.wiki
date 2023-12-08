@@ -1,4 +1,4 @@
-Before building Listo I had no experience working the HTML5 media API's or video in general. This page contains what I learned while building this app and how I rationalized varions design choices.
+Before building Listo I had no experience working the HTML5 media API's or video in general. This page contains what I learned while building this app and how I rationalized various design and engineering choices.
 
 # webm
 * Variable frame rate format
