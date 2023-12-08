@@ -1,4 +1,4 @@
-
+Before building Listo I had no experience working the HTML5 media API's or video in general. This page contains what I learned while building this app and how I rationalized varions design choices.
 
 # webm
 * Variable frame rate format
@@ -14,7 +14,7 @@
   - Saving videos in N second segments is also a pain. Calling `start(timeslice)` to capture N seconds of video then immediately stopping seemed like a good idea at first but `ondataavailable` gets raised unpredictably the first few times before getting into a steady rhythm. This approach was abandoned in favor of a timer b/c it's easier to implement against.
 
 # Conclusions:
-  - `currentTime` and `duration` are not reliably available. Need to approximate both at first and patch any data structures that require them once reliable values are available. Some video data will get lost during recording and the UX needs to be managed around this.
+  - `currentTime` and `duration` are not reliably available. Need to approximate both at first and patch any data structures that require them once reliable values are available. Some video data will get lost during recording and the UX needs to account for this.
   - Can't reliably surface the quality nor manipulate the video based on frame rate.  You have to work with timestamps which will always be an approximation.
   - Video playback is unpredictable and will require timeouts, careful ordering of events, or simply ignoring consistency checks (i.e. hacks) to work around.
   -   Since the `playbackRate` has tight limits and only works one way, the behavior will have to be implemented by hand.
