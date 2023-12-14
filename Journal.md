@@ -14,7 +14,7 @@ Before building Listo I had no experience working the HTML5 media API's or video
   - A feature of this app is to control the playback rate forwards and backwards.  The `playbackRate` property only works forwards and limits you to a speed where audio can be reasonably heard (2x).
   - When you start recording the first chunk of data provided in `ondataavailable` contains special headers requierd to play the video.  All successive events are part of the video. This makes it impractical to record the last N seconds of video without doing something silly like maintaining parallel recordings that are staggered from each other.
   - Saving videos in N second segments is also a pain. Calling `start(timeslice)` to capture N seconds of video then immediately stopping seemed like a good idea at first but `ondataavailable` gets raised unpredictably the first few times before getting into a steady rhythm. This approach was abandoned in favor of a timer b/c it's easier to implement against.
-  - Chrome's video player seems to somehow detect that the same video is getting loaded over and over again.  When that happens it simply starts streaming it instead of closing the connection.  This is super nice but completely hard to predict when it happens.
+  - Chrome's video player somehow seems to detect that the same video is getting loaded over and over again.  When it notices this it arbitrarily decides to continue streaming the file instead of closing the connection.  This is super nice but completely hard to predict when it happens.  There could be an interaction with nodejs as it's reading a file that's continually growing but hard to say.
 
 
 # Conclusions
