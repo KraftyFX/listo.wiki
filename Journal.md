@@ -1,10 +1,10 @@
 Before building Listo I had no experience working the HTML5 media API's or video in general. This page contains what I learned while building this app and how I rationalized various design and engineering choices.
 
 # webm
-* Variable frame rate format
-* Variable video quality format
+* Variable frame rate
+* Variable video quality
 
-# DOM
+# Browser
 * `VideoElement` is very bare bones. It exposes little more than what you typically see on a standard video player. 
   - Most operations and event raises are relatively slow. It takes some time before important data like the `currentTime` or `duration` values are available. `duration` has its own dedicated event for when its available and might not raise until the video is playing AND near the end. The native video player controls might show it long before the event raises which is annoying.
   - During live viewing the duration is `Infinity`.  The current time can be used as a fairly reliable proxy but is only available when in play mode.
@@ -14,6 +14,8 @@ Before building Listo I had no experience working the HTML5 media API's or video
   - A feature of this app is to control the playback rate forwards and backwards.  The `playbackRate` property only works forwards and limits you to a speed where audio can be reasonably heard (2x).
   - When you start recording the first chunk of data provided in `ondataavailable` contains special headers requierd to play the video.  All successive events are part of the video. This makes it impractical to record the last N seconds of video without doing something silly like maintaining parallel recordings that are staggered from each other.
   - Saving videos in N second segments is also a pain. Calling `start(timeslice)` to capture N seconds of video then immediately stopping seemed like a good idea at first but `ondataavailable` gets raised unpredictably the first few times before getting into a steady rhythm. This approach was abandoned in favor of a timer b/c it's easier to implement against.
+  - Chrome's video player seems to somehow detect that the same video is getting loaded over and over again.  When that happens it simply starts streaming it instead of closing the connection.  This is super nice but completely hard to predict when it happens.
+
 
 # Conclusions
   - `currentTime` and `duration` are not reliably available. Need to approximate both at first and patch any data structures that require them once reliable values are available. Some video data will get lost during recording and the UX needs to account for this.
