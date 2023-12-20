@@ -17,6 +17,8 @@ Before building Listo I had no experience working the HTML5 media API's or video
   - Saving videos in N second segments is also a pain. Calling `start(timeslice)` to capture N seconds of video then immediately stopping seemed like a good idea at first but `ondataavailable` gets raised unpredictably the first few times before getting into a steady rhythm. When this gets wired to ElectronJS this will probably be okay.  It just depends on the playback behavior when working with a URL vs the `srcObject` property.
 * Chrome's video player has it's own idiosyncrasies.
   - As the live feed is being recorded it's written to disk via the electron's IPC api.  It is loaded into the `<video />` tag via the `src` attribute using a custom protocol handler, `listo://`.  When a video is loaded it gets a snapshot of the live recording at that moment in time.  Whenever something more recent is needed the URL has to be cache busted.  Interestingly, somehow chrome can detect that the same video is getting loaded over and over again.  When it notices this it arbitrarily decides to streaming the file instead of closing the connection.  There could be an interaction with nodejs as it's reading a file that's continually growing but hard to say.  When the player gets into this mode you can't seek within the video anymore therefore jump to time and scrubbing no longer work.  This is bad.
+# dayjs
+* Discovered a painful bug. `dayjs().add(dayjs.duration({ seconds 1.5 }))` rounds up to the nearest second.  `dayjs().add(dayjs.duration({ seconds 1.5 }).asSeconds(), 'seconds')` works though. Not worth switching to a new library yet.
 
 
 # Conclusions
